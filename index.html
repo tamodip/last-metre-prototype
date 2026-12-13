@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last Metre prototype</title>
+<meta name="description" content="Clickable prototype of Last Metre, a student app that guides you door to desk.">
+<meta name="theme-color" content="#b8124f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Last Metre">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#b8124f,#1d0a13);--sink:light-dark(#fff,#ffe1ec);--bg:light-dark(#fff,#151317);--ink:light-dark(#18161b,#f3eff5);--mut:light-dark(#5f5a65,#b8b1bd);--line:light-dark(#e4dfe7,#34303a);--soft:light-dark(#f4f1f5,#221e26);--acc:light-dark(#cf1460,#ff63a3);--on:light-dark(#fff,#2b0616);--acs:light-dark(#fde6ef,#3b1526);--warn:light-dark(#9a4a00,#f7b955);--wbg:light-dark(#fff0d6,#35270f);--land:light-dark(#eeeae3,#1c1b1f);--camp:light-dark(#e5ded3,#232027);--bld:light-dark(#d8d0c3,#2f2b33);--bhi:light-dark(#c7bcab,#463f4c);--park:light-dark(#cde2c0,#1f2b1e);--rd:light-dark(#fff,#2c2930);--rdc:light-dark(#d0c8bb,#3d3942);--lbl:light-dark(#47424c,#c9c2cd);--sh:light-dark(#2a10202e,#00000080)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--sink);font:16px/1.45 system-ui,-apple-system,"SF Pro Text",Roboto,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.i{width:1.4em;height:1.4em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{min-height:100%;display:grid;grid-template-columns:auto minmax(0,430px);justify-content:center;align-items:center;gap:clamp(32px,5vw,72px);padding:24px max(16px,4vw)}
+.dev{position:relative;width:390px;height:800px;height:min(844px,calc(100svh - 48px));min-height:660px;background:var(--bg);color:var(--ink);border-radius:50px;border:11px solid #0f0d11;overflow:hidden;font-size:16px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-shadow:0 40px 90px -40px #0009}
+.dev.night{color-scheme:dark;--acc:#ff63a3;--on:#2b0616}
+.dev.big{font-size:18.5px}
+.dev.hc{--mut:var(--ink);--line:light-dark(#77707e,#8d8694);--rdc:light-dark(#8f8678,#6d6773)}
+.sbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 32px;font-weight:650;font-size:15px}
+.sbar svg{height:12px;fill:currentColor}
+main{position:relative;grid-row:2}
+.panel{position:absolute;inset:0;overflow:hidden}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center}.guide{max-width:520px}}
+@media(max-width:520px){.stage{padding:0;display:block;height:100%}.dev{width:100%;height:100%;min-height:0;border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top)}.sbar{display:none}}
+</style>
+
+<div class="stage">
+<div class="dev" id="dev">
+  <div class="sbar" aria-hidden="true"><span>9:32</span><svg viewBox="0 0 64 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M29 4a10 10 0 0 1 14 0l-1.6 1.6a7.7 7.7 0 0 0-10.8 0zM32.2 7.2a5.5 5.5 0 0 1 7.6 0L36 11z"/><rect x="47" y="1" width="14" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="49" y="3" width="9" height="6" rx="1.5"/></svg></div>
+
+  <main>
+  <style>
+  #map{position:absolute;inset:0;width:100%;height:100%;display:block;background:var(--land);touch-action:manipulation}
+  #map .land{fill:var(--land)}#map .camp{fill:var(--camp)}#map .b{fill:var(--bld)}#map .bh{fill:var(--bhi)}#map .pk{fill:var(--park)}#map .qd{fill:var(--camp)}
+  #map .rc{fill:none;stroke:var(--rdc)}#map .rf{fill:none;stroke:var(--rd)}
+  #map text{font-family:inherit;text-anchor:middle;fill:var(--lbl);paint-order:stroke;stroke:var(--land);stroke-width:2.6px;stroke-linejoin:round}
+  #map .ol{font-size:9.5px;font-weight:650;transition:opacity .4s}
+  #map .sl{font-size:7.5px;font-weight:500;stroke:var(--rd);fill:var(--mut)}
+  #map .stl{font-size:8.5px;font-weight:700;text-anchor:start}
+  #map .stn circle{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}#map .stn rect{fill:var(--bg)}
+  #map .rt,#map .rtc,#map .rtt{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  #map .rtc{stroke:var(--bg);stroke-width:10px}#map .rt{stroke:var(--acc);stroke-width:5.5px}#map .rtt{stroke:var(--acc);stroke-width:4.5px;stroke-dasharray:.5 9}
+  #map .indoor{opacity:0;transition:opacity .5s;pointer-events:none}#map.in .indoor{opacity:1}#map.in .ol{opacity:0}
+  #map .fb{fill:var(--bg);stroke:var(--ink);stroke-width:.7}#map .rm{fill:var(--soft);stroke:var(--line);stroke-width:.45}#map .cor{fill:var(--bg)}#map .lift{fill:var(--line)}#map .str{fill:var(--line)}#map .dst{fill:var(--acs);stroke:var(--acc);stroke-width:.8}#map .ent{fill:var(--acc)}#map .unm{fill:url(#hatch);stroke:var(--warn);stroke-width:.6}
+  #map .il{font-size:3.4px;font-weight:650;stroke:var(--soft);stroke-width:.7px}#map .il.s{font-size:2.8px;font-weight:500}#map .il.b{font-weight:800}#map .dst+text{fill:var(--acc);stroke:var(--acs)}#map .il.o{stroke:var(--land)}
+  #map .pinp{fill:var(--acc);stroke:var(--bg);stroke-width:2}#map .pinc{fill:var(--bg)}
+  #map .meh{fill:var(--ink);opacity:.18}#map .mec{fill:var(--ink);stroke:var(--bg);stroke-width:2.5}
+  #map .selp{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+  #map .wp{fill:var(--warn);stroke:var(--bg);stroke-width:1.5}#map .wx{stroke:var(--bg);stroke-width:2.2;stroke-linecap:round;fill:none}
+  #map [data-a]{cursor:pointer}
+  </style>
+  <section class="panel" id="p-go" aria-label="Go">
+    <svg id="map" viewBox="96 160 330 660" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Simplified map of the streets around UCL's main campus, with your route to Room 309 in the Roberts Building">
+      <defs><pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="var(--wbg)"/><path d="M0 0v3" stroke="var(--warn)" stroke-width=".7"/></pattern></defs>
+      <rect class="land" x="-400" y="-400" width="1300" height="1500"/>
+      <rect class="camp" x="205" y="203" width="171" height="393"/>
+      <g>
+        <rect class="b" x="-400" y="-400" width="434" height="458"/><rect class="b" x="46" y="-400" width="854" height="458"/>
+        <rect class="b" x="-400" y="82" width="430" height="110"/><rect class="b" x="-400" y="207" width="430" height="385"/><rect class="b" x="-400" y="608" width="430" height="400"/>
+        <rect class="b" x="50" y="82" width="141" height="110"/><rect class="b" x="50" y="207" width="68" height="116"/><rect class="b" x="50" y="337" width="68" height="255"/><rect class="b" x="50" y="608" width="68" height="85"/><rect class="b" x="50" y="707" width="68" height="300"/>
+        <rect class="b" x="132" y="207" width="59" height="116" opacity=".55"/><rect class="b" x="132" y="337" width="59" height="255"/><rect class="b" x="132" y="608" width="59" height="85"/><rect class="b" x="132" y="707" width="59" height="300"/>
+        <rect class="b" x="209" y="82" width="84" height="110"/><rect class="b" x="298" y="82" width="74" height="110"/><rect class="b" x="388" y="82" width="420" height="386"/>
+        <rect class="b" x="209" y="608" width="600" height="85"/><rect class="b" x="209" y="697" width="600" height="300"/>
+        <rect class="b" x="318" y="272" width="54" height="128"/><rect class="b" x="212" y="406" width="81" height="186"/><rect class="b" x="306" y="410" width="66" height="102"/>
+        <path class="b" data-a="place" data-id="cf" d="M140 215l18 22v0l8-8 8 8 18-22v22l-14 18 14 18v28l-18-22-8 8-8-8-18 22v-28l14-18-14-18z"/>
+        <path class="b" d="M212 230h84v160h-84v-16h60v-128h-60z" data-a="place" data-id="wk"/><rect class="b" x="262" y="298" width="10" height="24"/><circle class="bh" cx="284" cy="310" r="8"/>
+        <rect class="b" x="318" y="210" width="54" height="56" data-a="place" data-id="sc"/>
+        <rect class="bh" x="306" y="520" width="64" height="72" data-a="place" data-id="rb"/>
+      </g>
+      <rect class="pk" x="392" y="474" width="120" height="114" rx="4"/>
+      <g class="rc">
+        <path d="M-400 70H900" stroke-width="18"/><path d="M40-400V1000" stroke-width="14"/><path d="M200 70V1000" stroke-width="12"/>
+        <path d="M380 70V474" stroke-width="10"/><path d="M125 199V1000" stroke-width="8"/><path d="M299.5 406V600" stroke-width="7"/><path d="M-400 199.5H200" stroke-width="9"/><path d="M200 200H380" stroke-width="8"/><path d="M40 330H200" stroke-width="8"/><path d="M-400 600H900" stroke-width="10"/><path d="M40 700H200" stroke-width="8"/>
+      </g>
+      <g class="rf">
+        <path d="M-400 70H900" stroke-width="15"/><path d="M40-400V1000" stroke-width="11"/><path d="M200 70V1000" stroke-width="9.5"/>
+        <path d="M380 70V474" stroke-width="7.5"/><path d="M125 199V1000" stroke-width="5.5"/><path d="M299.5 406V600" stroke-width="4.5"/><path d="M-400 199.5H200" stroke-width="6.5"/><path d="M200 200H380" stroke-width="5.5"/><path d="M40 330H200" stroke-width="5.5"/><path d="M-400 600H900" stroke-width="7.5"/><path d="M40 700H200" stroke-width="5.5"/>
+      </g>
+      <g>
+        <text class="sl" x="312" y="72.6">Euston Road</text>
+        <text class="sl" transform="translate(202.6 470) rotate(-90)">Gower Street</text>
+        <text class="sl" transform="translate(42.6 460) rotate(-90)">Tottenham Court Road</text>
+        <text class="sl" transform="translate(382.6 150) rotate(-90)">Gordon Street</text>
+        <text class="sl" transform="translate(127.6 470) rotate(-90)">Huntley Street</text>
+        <text class="sl" transform="translate(302 450) rotate(-90)" style="font-size:6px">Malet Place</text>
+        <text class="sl" x="240" y="602.6">Torrington Place</text>
+        <text class="sl" x="92" y="202">Grafton Way</text>
+        <text class="sl" x="330" y="202.6">Gower Place</text>
+        <text class="sl" x="92" y="332.6">University Street</text>
+        <text class="sl" x="92" y="702.6">Chenies Street</text>
+      </g>
+      <g>
+        <text class="ol" x="161" y="306">Cruciform</text><text class="ol" x="161" y="317">Building</text>
+        <text class="ol" x="248" y="223">Wilkins Building</text>
+        <text class="ol" x="242" y="314" style="font-weight:500;font-style:italic">Main Quad</text>
+        <text class="ol" x="345" y="236">Student</text><text class="ol" x="345" y="247">Centre</text>
+        <text class="ol" x="328" y="548">Roberts</text><text class="ol" x="328" y="559">Building</text>
+        <text class="ol" x="410" y="528" style="font-weight:500">Gordon</text><text class="ol" x="410" y="539" style="font-weight:500">Square</text>
+      </g>
+      <g class="stn"><circle cx="200" cy="61" r="6"/><rect x="196.5" y="59.8" width="7" height="2.4"/><text class="stl" x="210" y="56">Euston Square</text></g>
+      <g class="stn"><circle cx="40" cy="61" r="6"/><rect x="36.5" y="59.8" width="7" height="2.4"/><text class="stl" x="50" y="56">Warren Street</text></g>
+      <g class="stn"><circle cx="40" cy="688" r="6"/><rect x="36.5" y="686.8" width="7" height="2.4"/><text class="stl" x="50" y="683">Goodge Street</text></g>
+      <polyline class="rtt" points="520,70 200,70"/>
+      <text class="ol" x="350" y="88" style="font-size:8px;font-weight:650;fill:var(--acc)">Circle line from King's Cross</text>
+      <polyline class="rtc" id="rt-wc" points=""/><polyline class="rt" id="rt-w" points=""/>
+      <g class="indoor" id="indoor"></g>
+      <g id="wcf" class="sc" data-x="161" data-y="296" data-a="place" data-id="cf" role="button" tabindex="0" aria-label="Problem reported at the Cruciform Building: east lift out of order"><path class="wp" d="M0-26L14-2H-14z"/><path class="wx" d="M0-18v7M0-6.5v.2"/></g>
+      <g id="sel" class="sc" data-x="0" data-y="0" style="display:none"><path class="selp" d="M0 0c-5-7-10-11-10-17a10 10 0 0 1 20 0c0 6-5 10-10 17z"/><circle class="pinc" cy="-17" r="4"/></g>
+      <g id="pin" class="sc" data-x="361.5" data-y="556"><path class="pinp" d="M0 0c-5-7-10-11-10-17a10 10 0 0 1 20 0c0 6-5 10-10 17z"/><circle class="pinc" cy="-17" r="4"/></g>
+      <g id="me" class="sc" data-x="470" data-y="70" style="display:none"><circle class="meh" r="13"/><circle class="mec" r="6.5"/></g>
+    </svg>
+
+    <style>
+    .fl{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:grid;background:var(--bg);border-radius:16px;box-shadow:0 4px 16px var(--sh);overflow:hidden}
+    .fl button{width:46px;height:42px;border:0;background:none;font-weight:700;font-size:.95em}
+    .fl button[aria-current=true]{background:var(--ink);color:var(--bg)}
+    .outb{position:absolute;left:12px;top:calc(50% + 30px)}
+    .flchip{position:absolute;right:12px;top:calc(50% - 150px);background:var(--ink);color:var(--bg);font-weight:750;padding:8px 14px;border-radius:999px;font-size:.95em}
+    .home .tp{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px}
+    .srch{flex:1;display:flex;align-items:center;gap:8px;height:50px;padding:0 14px;background:var(--bg);border-radius:16px;box-shadow:0 4px 16px var(--sh);color:var(--mut)}
+    .srch input{flex:1;border:0;background:none;font-size:16px;color:var(--ink);outline:none;height:100%}
+    .rb{width:50px;height:50px;display:grid;place-items:center;border:0;border-radius:16px;background:var(--bg);box-shadow:0 4px 16px var(--sh)}
+    .rb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+    .hlp{display:none}
+    @media(max-width:520px){.hlp{display:grid}}
+    .res{position:absolute;top:70px;left:12px;right:12px;margin:0;padding:6px;list-style:none;background:var(--bg);border-radius:18px;box-shadow:0 8px 28px var(--sh);max-height:52%;overflow:auto;z-index:3}
+    .res button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:10px;border-radius:12px;min-height:52px}
+    .res button:hover{background:var(--soft)}
+    .res b,.res small{display:block}.res small{color:var(--mut);font-size:.85em}
+    .res .none{padding:12px;color:var(--mut);font-size:.9em}
+    .chips{position:absolute;top:72px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap}
+    .chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:999px;border:0;background:var(--bg);box-shadow:0 3px 12px var(--sh);font-size:.875em;font-weight:600}
+    .chip .i{width:1.25em;height:1.25em}
+    .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+    .chip.st{font-weight:500;color:var(--mut)}
+    .home .bt{position:absolute;left:12px;right:12px;bottom:12px;display:grid;gap:8px}
+    .night .mnote{display:none}
+    .mnote{justify-self:start;font-size:.75em;color:var(--mut);background:color-mix(in srgb,var(--land) 85%,transparent);padding:2px 8px;border-radius:8px;margin:0}
+    .nc{background:var(--bg);border-radius:24px;padding:16px 16px 14px;box-shadow:0 8px 28px var(--sh)}
+    .nc .k{margin:0;font-size:.85em;color:var(--mut);font-weight:600;display:flex;justify-content:space-between;gap:8px}.nc .k b{color:var(--ink);background:var(--soft);padding:2px 9px;border-radius:999px}
+    .nc h2{margin:2px 0 2px;font-size:1.45em;line-height:1.1;letter-spacing:-.01em}
+    .nc .w{margin:0;color:var(--mut)}
+    .lv{display:flex;align-items:center;gap:8px;margin:8px 0 10px;font-size:.85em;color:var(--mut)}.lv .i{width:1.3em;height:1.3em}
+    .pri{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 18px;border:0;border-radius:16px;background:var(--acc);color:var(--on);font-weight:700;font-size:1.02em}
+    .pri:disabled{opacity:.55}
+    .sec{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 15px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);font-weight:600;font-size:.95em}
+    .sec.sm{min-height:44px;padding:0 12px;font-size:.85em;white-space:nowrap}
+    .wide{width:100%}
+    .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+    .nc .row{align-items:center}
+    .nc small{color:var(--mut);font-size:.8em;flex:none}
+    .nightc{background:var(--bg);border-radius:24px;padding:14px 16px;box-shadow:0 8px 28px var(--sh);font-size:.92em}
+    .nightc h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:1.08em}
+    .nightc ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+    .nightc li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+    .nightc li>span{display:flex;gap:8px;align-items:center}
+    .nightc .row{margin-top:8px}
+    .nightc a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:14px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:650;padding:0 10px;text-align:center}
+    .sw{position:relative;width:52px;height:32px;border-radius:16px;border:0;background:var(--line);flex:none;padding:0}
+    .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+    .sw[aria-checked=true]{background:var(--ink)}.sw[aria-checked=true]::after{transform:translateX(20px);background:var(--bg)}
+    </style>
+    <div class="fl" id="fl" hidden aria-label="Floors"></div>
+    <div class="flchip" id="flchip" hidden>Ground floor</div>
+    <button class="chip outb" id="outb" data-a="out" hidden data-ic="back">Street map</button>
+
+    <div class="home" id="home">
+      <div class="tp">
+        <label class="srch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM16.5 16.5L21 21"/></svg><span class="vh">Search</span><input id="q" type="search" placeholder="Find a room" autocomplete="off"></label>
+        <button class="rb" id="b-night" data-a="night" aria-pressed="false" aria-label="Night safety mode" data-ic="moon"></button>
+        <button class="rb" data-a="settings" aria-label="Settings" data-ic="sliders"></button>
+        <button class="rb hlp" data-a="help" aria-label="About this prototype" data-ic="help"></button>
+      </div>
+      <ul class="res" id="res" hidden></ul>
+      <div class="chips"><button class="chip" id="c-sf" data-a="sf" aria-pressed="false" data-ic="access">Step-free</button><span class="chip st" data-ic="down">Campus saved offline</span></div>
+      <div class="bt">
+        <p class="mnote">Simplified map, sample data</p>
+        <div id="nightcard"></div>
+        <article class="nc" aria-label="Next class">
+          <p class="k"><span>Next class at 10:00</span><b>Leave in 8 min</b></p>
+          <h2>Machine learning lab</h2>
+          <p class="w">Room 309, floor 3, Roberts Building</p>
+          <p class="lv" data-ic="tube"><span id="nc-l">Circle line, good service. Main entrance on Torrington Place.</span></p>
+          <div class="row"><button class="pri" data-a="start" data-ic="nav">Start route</button><small>22 min door to desk</small></div>
+        </article>
+      </div>
+    </div>
+
+    <style>
+    .nav .nt{position:absolute;top:10px;left:10px;right:10px}
+    .ins{display:flex;gap:12px;align-items:flex-start;background:var(--acc);color:var(--on);border-radius:22px;padding:14px 16px;box-shadow:0 8px 24px var(--sh)}
+    .ins .i{width:2.2em;height:2.2em;margin-top:2px}
+    .ins h2{margin:0;font-size:1.32em;line-height:1.14;letter-spacing:-.01em}
+    .ins p{margin:4px 0 0;font-size:.92em;opacity:.92}
+    .strip{list-style:none;margin:8px 0 0;padding:5px;display:flex;gap:3px;background:var(--bg);border-radius:18px;box-shadow:0 6px 20px var(--sh)}
+    .strip li{flex:1;display:grid;justify-items:center;align-content:center;gap:1px;padding:6px 2px;border-radius:13px;font-size:.72em;color:var(--mut);text-align:center;line-height:1.15;transition:flex .4s}
+    .strip li .i{width:1.6em;height:1.6em}
+    .strip li small{font-size:.92em;opacity:.8}
+    .strip li.cur{flex:1.9;background:var(--acs);color:var(--acc);font-weight:750}
+    .strip li.done{color:var(--ink)}.strip li.done .i{opacity:.5}
+    .buzz{position:absolute;left:50%;top:228px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;width:max-content;max-width:88%;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:16px;font-size:.88em;box-shadow:0 8px 24px var(--sh);animation:pop .35s ease-out}
+    @keyframes pop{from{transform:translate(-50%,-8px) scale(.96);opacity:0}}
+    .nb{position:absolute;left:10px;right:10px;bottom:10px;background:var(--bg);border-radius:24px;padding:14px;box-shadow:0 8px 28px var(--sh);display:grid;gap:10px}
+    .nb p{margin:0;font-size:.88em;color:var(--mut)}
+    #n-ar{background:var(--ink);color:var(--bg)}
+    .nb .r2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.88em}
+    .nb .r2 b{font-size:1.05em}
+    .lnk{border:0;background:none;color:var(--ink);font-weight:650;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px}
+    .proto{font-size:.75em;color:var(--mut);margin:-4px 0 0}
+    </style>
+    <div class="nav" id="nav" hidden>
+      <div class="nt">
+        <div class="ins" aria-live="polite"><span id="n-ic"></span><div><h2 id="n-t"></h2><p id="n-s"></p></div></div>
+        <ol class="strip" id="strip" aria-label="Journey"></ol>
+      </div>
+      <div class="buzz" id="buzz" hidden role="status"></div>
+      <div class="nb">
+        <p id="n-meta"></p>
+        <div class="row"><button class="sec" id="n-ar" data-a="ar" data-ic="cam">Raise phone</button><button class="pri" id="n-next" data-a="next">Next</button></div>
+        <p class="proto">Prototype: tap Next to move along the route. In the app, this happens as you walk.</p>
+        <div class="r2"><span><b>Arrive 09:54</b>, 6 min early</span><button class="lnk" data-a="end">End route</button></div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+  .pg{position:absolute;inset:0;overflow:auto;padding:18px 18px 30px;-webkit-overflow-scrolling:touch}
+  .pg h1{font-size:2.1em;line-height:1.05;margin:8px 0 4px;letter-spacing:-.025em}
+  .pg h2{font-size:1.12em;margin:26px 0 10px;letter-spacing:-.005em}
+  .pg h3{font-size:1em;margin:22px 0 8px}
+  .sub{margin:0;color:var(--mut)}
+  .hint{font-size:.8em;color:var(--mut);margin:18px 0 0}
+  .card{background:var(--soft);border-radius:20px;padding:14px;display:grid;gap:10px}
+  .card .sec{background:var(--bg)}.card b,.card span{display:block}.card span{color:var(--mut);font-size:.9em}
+  .lst{list-style:none;margin:0;padding:0}
+  .lst li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .lst li:last-child{border-bottom:0}
+  .lst li>div{display:grid}.lst li span{color:var(--mut);font-size:.88em}
+  .fr{display:inline-flex;gap:5px;align-items:center;font-size:.85em;color:var(--mut)}.fr .i{width:1.15em;height:1.15em}
+  .fr.w,.lst .w{color:var(--warn);font-weight:600}
+  .hero{display:grid;width:100%;text-align:left;padding:0;border:0;border-radius:22px;overflow:hidden;background:var(--ink);color:var(--bg);margin-top:14px}
+  .hero svg{display:block;width:100%;height:auto;aspect-ratio:390/250}
+  .hero>span{padding:14px 16px 16px;font-size:.92em}.hero b{display:block;font-size:1.2em;margin-bottom:2px}
+  .ess{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .ess button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:var(--soft);border-radius:16px;padding:10px 14px;min-height:56px}
+  .ess span{flex:1}.ess b,.ess small{display:block}.ess small{color:var(--mut);font-size:.82em}
+  .ess em{font-style:normal;font-weight:650;font-size:.85em;white-space:nowrap}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tile{display:grid;justify-items:center;gap:6px;padding:14px 6px;border:0;border-radius:16px;background:var(--soft);font-size:.8em;font-weight:600;text-align:center;line-height:1.2;min-height:84px}
+  .tile .i{width:1.7em;height:1.7em}
+  .imp{background:var(--ink);color:var(--bg);border-radius:22px;padding:18px;margin-top:14px}
+  .imp b{display:block;font-size:3.2em;line-height:1;letter-spacing:-.03em}
+  .imp>span{display:block;margin-top:4px}
+  .imp .pts{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent);font-size:.9em}
+  .bars{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:.9em}
+  .bars i{grid-column:1/-1;grid-row:2;height:10px;border-radius:5px;background:var(--ink)}
+  .bars b{font-weight:650}
+  .fld{display:block;font-size:.85em;font-weight:650;margin:4px 0 -4px}
+  .card input,.card select,.sh input,.sh select{width:100%;min-height:48px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
+  .card code,.out code{font-size:.85em;overflow-wrap:anywhere;color:var(--ink)}
+  .out{background:var(--bg);border-radius:14px;padding:12px;display:grid;gap:8px;font-size:.92em}
+  .dl>svg,.hd>svg{width:100%;height:auto;border-radius:14px;display:block}
+  .hd dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.92em}.hd dt{color:var(--mut)}.hd dd{margin:0;font-weight:600}
+  .swr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+  .swr b,.swr span{display:block}.swr span{color:var(--mut);font-size:.85em}
+  .chat{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+  .chat .pg{position:relative;inset:auto;height:100%}
+  .msg{max-width:86%;margin:10px 0;padding:11px 14px;border-radius:20px;font-size:.95em}
+  .msg.u{margin-left:auto;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
+  .msg.b{background:var(--soft);border-bottom-left-radius:6px;display:grid;gap:10px}
+  .mcard{display:flex;gap:10px;align-items:center;text-align:left;border:0;border-radius:14px;background:var(--bg);padding:10px 12px;min-height:52px}
+  .mcard b,.mcard small{display:block}.mcard small{color:var(--mut);font-size:.82em}
+  .sug{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .sug .chip{box-shadow:none;background:var(--soft);text-align:left}
+  .cin{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg)}
+  .cin input{flex:1;min-height:48px;font-size:16px;border:1.5px solid var(--line);border-radius:16px;padding:0 14px;background:var(--bg)}
+  .ib{width:48px;height:48px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:14px;background:var(--soft)}
+  .cin .pri{width:48px;min-height:48px;padding:0}
+  </style>
+  <section class="panel" id="p-explore" aria-label="Explore" hidden></section>
+  <section class="panel" id="p-share" aria-label="Share" hidden></section>
+  <section class="panel" id="p-map" aria-label="Map" hidden></section>
+  <section class="panel" id="p-ask" aria-label="Ask" hidden></section>
+  </main>
+
+  <style>
+  .tabs{grid-row:3;display:flex;border-top:1px solid var(--line);background:var(--bg);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabs button{flex:1;display:grid;justify-items:center;gap:2px;border:0;background:none;font-size:.72em;color:var(--mut);padding:4px 0;min-height:54px}
+  .tabs .i{width:2.6em;height:1.9em;padding:3px 0;border-radius:999px;stroke-width:1.9}
+  .tabs [aria-selected=true]{color:var(--ink);font-weight:750}
+  .tabs [aria-selected=true] .i{background:var(--soft);stroke-width:2.3}
+  .navving .tabs{display:none}
+  #stack:empty{display:none}
+  #stack{position:absolute;inset:44px 0 0;z-index:20}
+  @media(max-width:520px){#stack{inset:env(safe-area-inset-top) 0 0}}
+  .ov{position:absolute;inset:0;background:var(--bg);color:var(--ink);overflow:hidden;animation:rise .28s ease-out}
+  @keyframes rise{from{transform:translateY(16px);opacity:0}}
+  .oh{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+  .oh h2{margin:0;font-size:1.1em}
+  .ov .pg{top:65px}
+  .shw{position:absolute;inset:0;z-index:30;background:#0007;display:flex;align-items:flex-end}
+  .sh{width:100%;max-height:84%;overflow:auto;background:var(--bg);color:var(--ink);border-radius:26px 26px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px;animation:rise .25s ease-out}
+  .grab{justify-self:center;width:40px;height:5px;border-radius:3px;background:var(--line);margin-bottom:4px}
+  .sh h2{margin:0;font-size:1.35em;line-height:1.15}.sh p{margin:0}
+  .phd{display:flex;gap:12px;align-items:center}.phd p{color:var(--mut)}
+  .phd>.i{width:2.4em;height:2.4em;padding:9px;border-radius:14px;background:var(--soft);box-sizing:content-box}
+  .dng{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border:0;border-radius:14px;background:var(--warn);color:var(--bg);font-weight:700}
+  .navving .toast{bottom:auto;top:44%}
+  .toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:88%;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:16px;font-size:.9em;z-index:40;box-shadow:0 10px 30px var(--sh);animation:pop .3s ease-out}
+  </style>
+  <nav class="tabs" role="tablist" aria-label="Main">
+    <button role="tab" data-t="go" aria-selected="true" data-ic="nav">Go</button>
+    <button role="tab" data-t="explore" aria-selected="false" data-ic="compass">Explore</button>
+    <button role="tab" data-t="share" aria-selected="false" data-ic="link">Share</button>
+    <button role="tab" data-t="map" aria-selected="false" data-ic="layers">Map</button>
+    <button role="tab" data-t="ask" aria-selected="false" data-ic="chat">Ask</button>
+  </nav>
+  <div id="stack"></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+
+<style>
+.guide{color:var(--sink);max-width:430px}
+.guide :focus-visible{outline-color:var(--sink)}
+.guide h1{font-size:clamp(42px,5vw,58px);line-height:1.02;margin:0 0 14px;letter-spacing:-.035em;font-weight:820}
+.guide .lead{font-size:1.1em;margin:0 0 10px}
+.guide p{margin:0 0 10px}
+.tasks{list-style:none;padding:0;margin:18px 0;display:grid;gap:8px;counter-reset:t}
+.tasks button{width:100%;text-align:left;display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:0 10px;padding:11px 14px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--sink) 32%,transparent);background:color-mix(in srgb,var(--sink) 9%,transparent);color:var(--sink);min-height:56px}
+.tasks button:hover{background:color-mix(in srgb,var(--sink) 16%,transparent)}
+.tasks button::before{counter-increment:t;content:counter(t);grid-row:span 2;font-weight:820;font-size:1.35em;line-height:1.1}
+.tasks b{font-size:1em}.tasks span{opacity:.86;font-size:.9em}
+.guide .q{border-top:1.5px solid color-mix(in srgb,var(--sink) 30%,transparent);padding-top:14px;font-size:.95em}
+.guide small{display:block;opacity:.82;font-size:.82em;margin:12px 0}
+.gb{min-height:46px;padding:0 16px;border-radius:14px;border:1.5px solid var(--sink);background:none;color:var(--sink);font-weight:700}
+.gx{display:none}
+@media(max-width:520px){.guide{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--stage);padding:calc(22px + env(safe-area-inset-top)) 18px 30px;display:none;max-width:none}.guide.open{display:block}.gx{display:inline-flex;align-items:center;margin-bottom:16px}}
+</style>
+<aside class="guide" id="guide" aria-label="About this prototype">
+  <button class="gb gx" data-g="hide">Back to the app</button>
+  <h1>Last Metre</h1>
+  <p class="lead">A clickable prototype of the student app. Google Maps gets you to the building. Last Metre gets you to the room.</p>
+  <p>Hand the phone to a student and give them one task at a time. Each takes about a minute.</p>
+  <ol class="tasks">
+    <li><button data-g="t1"><b>Get to your 10:00 class</b><span>Start from the next-class card and follow the route to Room 309.</span></button></li>
+    <li><button data-g="t2"><b>Check the way at the lift</b><span>Raise the phone to see arrows on the floor and labels on the doors.</span></button></li>
+    <li><button data-g="t3"><b>Send a friend to the exact door</b><span>Share a door link and see what they get.</span></button></li>
+    <li><button data-g="t4"><b>Head home late</b><span>Turn on night safety mode and look at the options.</span></button></li>
+    <li><button data-g="t5"><b>Map a corridor</b><span>Run a mapping mission and earn points.</span></button></li>
+    <li><button data-g="t6"><b>Ask a question</b><span>Ask where to print near your next class.</span></button></li>
+  </ol>
+  <p class="q">After each task, ask: What did you expect to happen? What confused you? Would you have used this in your first week?</p>
+  <small>All rooms, times, live updates, names and numbers are sample data. Camera views are drawings because this page can't use the camera. In the AR view, Use a photo puts the arrows on a picture you take.</small>
+  <button class="gb" data-g="reset">Reset the prototype</button>
+</aside>
+</div>
+
+<style>
+.ar{position:absolute;inset:0;background:#000;color:#fff;overflow:hidden}
+.ar .scn{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scn text{font-family:system-ui,-apple-system,Roboto,sans-serif}
+.tag rect{fill:#fff}.tag text{font-size:14px;font-weight:650;fill:#18161b;text-anchor:middle}.tag .stem{stroke:#fff;stroke-width:2.5}
+.tag.acc rect{fill:var(--acc)}.tag.acc text{fill:var(--on)}.tag.acc .stem{stroke:var(--acc)}
+.tag.plain .stem{display:none}.tag:focus{outline:none}.tag:focus-visible rect{stroke:var(--acc);stroke-width:4}.tag[role=button]{cursor:pointer}
+.tag.on rect{fill:var(--ink)}.tag.on text{fill:var(--bg)}
+.chv{fill:var(--acc);stroke:#fff;stroke-width:2.5px;vector-effect:non-scaling-stroke;animation:flow 1.5s infinite}
+@keyframes flow{0%,100%{opacity:.4}35%{opacity:1}}
+.fd{fill:#fff;stroke:var(--acc);stroke-width:1.5;animation:flow 1.8s infinite}
+.arTop{position:absolute;top:12px;left:12px;right:12px;display:grid;gap:8px}.arTop .arT{position:static}
+.arT{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cam{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;background:#000b;padding:7px 12px;border-radius:999px;font-size:.75em}
+.cam::before{content:"";width:8px;height:8px;border-radius:50%;background:#30d158}
+.flc{white-space:nowrap;background:#fff;color:#18161b;font-weight:750;padding:7px 12px;border-radius:999px;font-size:.88em}
+.arB{position:absolute;left:12px;right:12px;bottom:12px;display:grid;gap:8px}
+.arI{display:flex;gap:12px;align-items:center;background:var(--acc);color:var(--on);border-radius:22px;padding:14px 16px}
+.arI .i{width:2.4em;height:2.4em}
+.arI b{display:block;font-size:1.25em;line-height:1.15}.arI span{font-size:.85em;opacity:.92}
+.ar .sec{background:#fffffff0;color:#18161b}
+.ph{position:relative;overflow:hidden}.ph input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.arS{position:absolute;left:12px;right:12px;bottom:140px;background:var(--bg);color:var(--ink);border-radius:22px;padding:16px;max-height:52%;overflow:auto}
+.arS h3{margin:0 0 6px}.arS ol{margin:0;padding-left:1.3em;display:grid;gap:6px}.arS li.cur{font-weight:750;color:var(--acc)}
+.pli{position:absolute;left:12px;right:12px;bottom:12px;background:var(--bg);color:var(--ink);border-radius:24px;padding:16px;display:grid;gap:8px}
+.pli .sec{background:var(--soft);color:var(--ink)}.pli h3{margin:0;font-size:1.25em}.pli p{margin:0;font-size:.92em}.pli .m{color:var(--mut)}
+.prog{display:flex;align-items:center;gap:14px;background:var(--bg);color:var(--ink);border-radius:22px;padding:14px 16px}
+.prog svg{width:64px;height:64px;flex:none;transform:rotate(-90deg)}
+.prog circle{fill:none;stroke-width:7}.prog .tr{stroke:var(--line)}.prog .pv{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .15s}
+.prog b{display:block;font-size:1.05em}.prog p{margin:2px 0 0;font-size:.85em;color:var(--mut)}
+.pvl{list-style:none;margin:0;padding:12px 16px;background:#000b;border-radius:18px;font-size:.85em;display:grid;gap:4px}
+.pvl li{display:flex;gap:8px;align-items:center}.pvl .i{width:1.2em;height:1.2em;color:#30d158}
+.arr{position:absolute;inset:0;overflow:auto;padding:28px 20px 24px;display:grid;align-content:start;gap:12px}
+.arr .big{width:84px;height:84px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;margin:20px 0 6px}
+.arr .big .i{width:46px;height:46px;stroke-width:2.6}
+.arr h2{margin:0;font-size:2em;line-height:1.05;letter-spacing:-.02em}
+.arr h3{margin:18px 0 0;font-size:1.02em}
+.arr p{margin:0;color:var(--mut)}
+.brh{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--soft);border-bottom:1px solid var(--line)}
+.url{flex:1;display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:.85em;color:var(--mut);overflow:hidden;white-space:nowrap}
+.url .i{width:1.1em;height:1.1em}
+.web{position:absolute;inset:65px 0 0;overflow:auto;padding:20px 18px 28px;display:grid;align-content:start;gap:12px}
+.web h2{margin:0;font-size:2em;line-height:1.05;letter-spacing:-.02em}.web p{margin:0}
+.web .k{color:var(--mut);font-weight:650;font-size:.88em}
+.web>svg{width:100%;height:auto;border-radius:16px;display:block}
+.web ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.web dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.web dt{color:var(--mut)}.web dd{margin:0;font-weight:650}
+.tourl{list-style:none;margin:0;padding:0;counter-reset:s}
+.tourl li{display:grid;grid-template-columns:2.2em 1fr;gap:0 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tourl li::before{counter-increment:s;content:counter(s);grid-row:span 2;width:1.9em;height:1.9em;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:750;font-size:.9em}
+.tourl span{color:var(--mut);font-size:.88em}
+.kv{list-style:none;margin:0;padding:0}.kv li{display:grid;gap:1px;padding:9px 0;border-bottom:1px solid var(--line)}.kv span{color:var(--mut);font-size:.85em}.kv b{font-weight:600}
+.offl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+</style>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P={nav:'M12 3l7 18-7-4-7 4z',compass:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',chat:'M4 5h16v11H10l-6 4z',moon:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',sliders:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM16.5 16.5L21 21',x:'M6 6l12 12M18 6L6 18',back:'M15 5l-7 7 7 7',tube:'M7 3h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 10h14M9 13h.01M15 13h.01M8 19l-2 2M16 19l2 2',walk:'M13 3.5a1.5 1.5 0 1 0 0 .01M10 21l2-6 3 3v3M8 13l2.5-5h3l2.5 4M12.5 15l1-7',door:'M6 21V3h10v18M4 21h16M13 12h.01',lift:'M4 3h16v18H4zM9 10l3-3 3 3M9 14l3 3 3-3',pin:'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',left:'M14 20v-7a3 3 0 0 0-3-3H5M9 6l-4 4 4 4',right:'M10 20v-7a3 3 0 0 1 3-3h6M15 6l4 4-4 4',up:'M12 20V5M6 11l6-6 6 6',cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',check:'M5 12.5l4.5 4.5L19 7.5',access:'M12 4h.01M9 9h5M11 9v5h4.5l2.5 5M8 12.4A5 5 0 1 0 14.5 19',print:'M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z',toilet:'M7 4h10M8 4v6h8V4M6 10h12l-1.5 5h-9zM10 15v5h4v-5',water:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',quiet:'M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM17 15h3v5h-3z',micro:'M3 6h18v12H3zM15 6v12M6 9h6v6H6zM18 10h.01M18 13h.01',seat:'M7 3v9h10V3M7 12v9M17 12v9M7 16h10',flag:'M5 21V4h12l-2 4 2 4H5',alert:'M12 3l9.5 17h-19zM12 10v4M12 17h.01',copy:'M9 9h11v11H9zM5 15V4h11',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',speaker:'M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',photo:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',clock:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v5l3 2',send:'M4 12l16-8-6 16-2-6z',trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',down:'M12 4v11M7 10l5 5 5-5M5 20h14',lock:'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',vib:'M8 3h8v18H8zM4 8v8M20 8v8',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3.5 6',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',help:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',tour:'M5 21V4M5 4h11l-2 3.5 2 3.5H5',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'};
+const ic=(n,c='')=>`<svg class="i${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]||P.pin}"/></svg>`;
+const dev=$('#dev'),stk=$('#stack'),map=$('#map');
+let saved={};try{saved=JSON.parse(localStorage.getItem('lm-proto')||'{}')}catch(e){}
+const S={tab:'go',nav:false,step:0,sf:!!saved.sf,night:false,share:true,checkin:true,big:!!saved.big,hc:!!saved.hc,audio:false,buzz:true,cour:true,chat:[],pts:1240,off:{rb:true,cf:false,sc:true}};
+const keep=()=>{try{localStorage.setItem('lm-proto',JSON.stringify({sf:S.sf,big:S.big,hc:S.hc}))}catch(e){}};
+
+/* places and sample content */
+const PL=[
+ {id:'r309',f:'3',n:'Room 309',d:'Roberts Building, floor 3',x:361.5,y:556,k:'pin',demo:1,info:'Teaching room for 40. Step-free by the east lifts.',chk:'Checked 2 days ago'},
+ {id:'rb',f:'G',n:'Roberts Building',d:'Torrington Place',x:338,y:556,k:'door',demo:1,info:'Main entrance on Torrington Place. Step-free entrance on Malet Place.',chk:'Checked 5 days ago'},
+ {id:'cf',n:'Cruciform Building',d:'Gower Street',x:161,y:265,k:'alert',info:'East lift out of order, reported 1 hour ago and confirmed by 3 people. Use the west lift.',chk:'Problem reported 1 hour ago',warn:1},
+ {id:'wk',n:'Wilkins Building',d:'Main Quad, off Gower Street',x:284,y:310,k:'door',info:'The Portico, the Octagon and the Main Library.',chk:'Checked 3 days ago'},
+ {id:'sc',n:'Student Centre',d:'Gordon Street',x:345,y:238,k:'seat',info:'Study spaces over several floors. 23 free seats on floor 4 right now.',chk:'Seat count 4 min ago'},
+ {id:'pr',f:'3',n:'Printer',d:'Roberts Building, floor 3, by the east lifts',x:338,y:556,k:'print',info:'About 40 m from Room 309. Black and white and colour.',chk:'Reported working 2 hours ago'},
+ {id:'qr',f:'2',n:'Quiet room 210',d:'Roberts Building, floor 2',x:320,y:565,k:'quiet',info:'Six sockets along the window wall.',chk:'Checked 4 days ago'},
+ {id:'at',f:'3',n:'Accessible toilet',d:'Roberts Building, floor 3, opposite Room 310',x:338,y:576,k:'access',info:'Step-free from the east lifts. Emergency cord checked last week.',chk:'Checked 6 days ago'},
+ {id:'gt',f:'1',n:'Gender-neutral toilet',d:'Roberts Building, floor 1',x:338,y:576,k:'toilet',info:'Next to the stairs on floor 1.',chk:'Checked 9 days ago'},
+ {id:'wt',n:'Water refill',d:'Student Centre, ground floor',x:340,y:250,k:'water',info:'Chilled water by the main stairs.',chk:'Checked 1 week ago'},
+ {id:'mw',n:'Microwave',d:'Student Centre, floor 1',x:350,y:250,k:'micro',info:'Three microwaves in the kitchen area. Busiest from 12:30 to 13:30.',chk:'Checked 3 days ago'},
+ {id:'mq',n:'Main Quad',d:'Off Gower Street',x:240,y:310,k:'pin',info:'Open space in front of the Portico.',chk:'Checked 3 days ago'},
+ {id:'es',n:'Euston Square station',d:'Circle, Hammersmith & City and Metropolitan lines',x:200,y:61,k:'tube',info:'Use the exit for Gower Street.',chk:'Live from TfL'}];
+const ES=[['seat','Free study seat','Student Centre, floor 4','2 min','sc'],['print','Printer','Roberts Building, floor 3','1 min','pr'],['access','Accessible toilet','Roberts Building, floor 3','1 min','at'],['toilet','Gender-neutral toilet','Roberts Building, floor 1','2 min','gt'],['water','Water refill','Student Centre, ground floor','3 min','wt'],['quiet','Quiet or prayer room','Roberts Building, floor 2','2 min','qr'],['micro','Microwave','Student Centre, floor 1','3 min','mw']];
+const EV=[['AI Society: build a RAG chatbot','Today 18:00','Room 106','r106'],['Engineering careers: meet the employers','Thursday 13:00','Lecture theatre G06','g06'],['Robotics club drop-in','Friday 16:00','Room 309','r309']];
+const MS=[['Roberts Building, floor 4 corridor','Not mapped yet','3 min walk',40],['Cruciform Building, basement','Checked 41 days ago','6 min walk',80],['Student Centre, floor 2','Two rooms renumbered','4 min walk',50]];
+const RP=[['Lift out of order','lift'],['Door locked','door'],['Room renumbered','pin'],['Sign is wrong','flag'],['Path blocked','alert'],['Something else','chat']];
+const FR=[['Room 309','2 days ago',0],['East lifts, Roberts Building','20 min ago',0],['Main entrance, Roberts Building','5 days ago',0],['Cruciform basement corridor','41 days ago',1]];
+const HL=[['Ramsay Hall',3120],['Ifor Evans Hall',2860],['Arthur Tattersall House',2410],['Max Rayne House',1530]];
+const SO=[['AI Society',4980],['Hiking Society',2210],['Chess Society',1340]];
+const MP=['East lifts, floor 2, Roberts Building','The Portico steps, Main Quad','Front desk, Student Centre','Gower Street exit, Euston Square station'];
+const TR=[['The Portico and Main Quad','The heart of the main campus. Start here.'],['Main Library','Inside the Wilkins Building.'],['Student Centre','Study spaces, food and the help desk.'],['Science Library','On Malet Place.'],['Roberts Building','Engineering, and the lifts you will use most.'],['Cruciform Building','Medical sciences, across Gower Street.'],['Gordon Square','Green space for a break between classes.'],['Euston Square station','Your way home.']];
+const SUG=['Where can I print near my next class?','Nearest quiet room with sockets?','Get me to my 10:00, step-free'];
+const QA=[
+ {m:/print/i,a:'The nearest printer to your next class is on floor 3 of the Roberts Building, next to the east lifts. It is about 40 m from Room 309.',p:'pr'},
+ {m:/quiet|socket|study|pray/i,a:'Quiet room 210 on floor 2 of the Roberts Building has six sockets along the window wall. It is a 3 minute walk from here.',p:'qr'},
+ {m:/step|wheel|access|10:00|my class|next class|2pm/i,a:'Your 10:00 is in Room 309, Roberts Building. The step-free route uses the step-free entrance on Malet Place and the east lifts, which were reported working 20 minutes ago. I will check live step-free access at your Tube stations before you leave.',go:1},
+ {m:/water|refill|drink/i,a:'There is a water refill point on the ground floor of the Student Centre, by the main stairs.',p:'wt'},
+ {m:/toilet|loo|bathroom/i,a:'The nearest accessible toilet is on floor 3 of the Roberts Building, opposite Room 310. There is a gender-neutral toilet on floor 1.',p:'at'},
+ {m:/microwave|food|lunch/i,a:'The Student Centre kitchen on floor 1 has three microwaves. It is busiest between 12:30 and 13:30.',p:'mw'},
+ {m:/309|roberts|room/i,a:'Room 309 is on floor 3 of the Roberts Building. Take the east lifts, turn right, and it is the second door on your right.',p:'r309'}];
+
+/* map */
+const HOME=[96,160,330,660];
+let vb=HOME.slice(),raf=0;
+function place(g,x,y){g.dataset.x=x;g.dataset.y=y;g.setAttribute('transform',`translate(${x} ${y}) scale(${vb[2]/330})`)}
+function setVB(){map.setAttribute('viewBox',vb.map(v=>+v.toFixed(2)).join(' '));const inn=vb[2]<160;map.classList.toggle('in',inn);$$('.sc',map).forEach(g=>place(g,+g.dataset.x,+g.dataset.y));$('#fl').hidden=!inn;$('#flchip').hidden=!inn;$('#outb').hidden=!inn||S.nav}
+function zoomTo(t,ms=950){cancelAnimationFrame(raf);const f=vb.slice(),t0=performance.now();if(RM||!ms){vb=t.slice();setVB();return}const go=n=>{let k=Math.min(1,(n-t0)/ms);k=k<.5?2*k*k:1-((-2*k+2)**2)/2;vb=f.map((v,i)=>v+(t[i]-v)*k);setVB();if(k<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
+function floorSVG(f){
+ const r=(x,y,w,h,c,t,t2)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`+(t?`<text class="il${c==='dst'?' b':''}" x="${x+w/2}" y="${y+h/2+(t2?-.4:1.1)}">${t}</text>`:'')+(t2?`<text class="il s" x="${x+w/2}" y="${y+h/2+(t?3:1)}">${t2}</text>`:'');
+ let s=`<g data-fl="${f}"><rect class="fb" x="306" y="520" width="64" height="72"/>`;
+ if(f==='4')return s+`<rect class="unm" x="306" y="520" width="64" height="72"/><text class="il b" x="338" y="551">Floor 4</text><text class="il s" x="338" y="556.5">Not mapped yet.</text><text class="il s" x="338" y="561">Map it in the Map tab.</text></g>`;
+ if(f==='G'){s+=r(309,523,22,32,'rm','G06','Theatre')+r(333,523,34,17,'rm','G08')+r(331,543,14,11,'lift','Lifts')+r(346,543,9,11,'str','','Stairs')+r(309,572,16,17,'rm','Desk')+r(348,565,19,24,'rm','Café')+`<text class="il s" x="337" y="582">Lobby</text><rect class="ent" x="326" y="590.6" width="8" height="2.8"/><rect class="ent" x="304.6" y="556" width="2.8" height="8"/><text class="il s o" x="330" y="598.6">Main entrance</text><text class="il s o" transform="translate(302.4 560) rotate(-90)">Step-free</text><polyline class="rtc" id="rt-gc" points=""/><polyline class="rt" id="rt-g" points=""/>`}
+ else{const n=k=>f+'0'+k,big=f==='2'?['210','Quiet room']:[f+'10',''];
+  s+=`<rect class="cor" x="309" y="534" width="58" height="8"/>`+[[309,12],[321,12],[333,12],[345,11],[356,11]].map(([x,w],i)=>r(x,522,w,12,'rm',n(i+1))).join('')+r(309,542,21,47,'rm',big[0],big[1])+r(331,542,14,12,'lift','Lifts')+r(331,555,14,8,'rm','',f==='3'?'Printer':'Store')+r(331,564,14,25,'rm','WC')+r(346,542,10,47,'rm',n(8))+r(356,542,11,47,f==='3'?'dst':'rm',n(9));
+  if(f==='3')s+=`<polyline class="rtc" points="338,543 338,538 361.5,538 361.5,546"/><polyline class="rt" points="338,543 338,538 361.5,538 361.5,546"/>`}
+ return s+'</g>'}
+function setFloor(f){S.floor=f;$$('[data-fl]',map).forEach(g=>g.style.display=g.dataset.fl===f?'':'none');$$('#fl button').forEach(b=>b.setAttribute('aria-current',b.dataset.f===f));$('#flchip').textContent=f==='G'?'Ground floor':'Floor '+f}
+function drawRoute(){const pts=a=>a.map(p=>p.join(',')).join(' ');const w=S.sf?[[200,70],[209,80],[209,595],[299.5,595],[299.5,560],[306,560]]:[[200,70],[209,80],[209,595],[330,595],[330,592]];$('#rt-w').setAttribute('points',pts(w));$('#rt-wc').setAttribute('points',pts(w));const g=S.sf?[[306,560],[330,560],[338,555]]:[[330,592],[330,566],[338,555]];$('#rt-g').setAttribute('points',pts(g));$('#rt-gc').setAttribute('points',pts(g))}
+let navTok=0;
+function moveAlong(pts,ms,cb){const tk=navTok,me=$('#me');me.style.display='';const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const T=L[L.length-1]||1;if(RM){const e=pts[pts.length-1];place(me,e[0],e[1]);cb();return}const t0=performance.now();const go=n=>{const k=Math.min(1,(n-t0)/ms),d=k*T;let i=1;while(i<L.length-1&&L[i]<d)i++;const a=pts[i-1],b=pts[i],u=Math.min(1,(d-L[i-1])/((L[i]-L[i-1])||1));if(tk!==navTok)return;const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u;place(me,x,y);cancelAnimationFrame(raf);vb[0]+=(x-vb[2]/2-vb[0])*.08;vb[1]+=(y-vb[3]/2-vb[1])*.08;setVB();if(k<1)requestAnimationFrame(go);else cb()};requestAnimationFrame(go)}
+
+/* journey */
+function steps(){const sf=S.sf;return[
+ {k:'tube',i:0,ic:'tube',t:'Take the Circle line to Euston Square',s:"One stop from King's Cross St. Pancras. Next train in 2 min.",m:'Circle line: good service. Leave by the exit for Gower Street.',p:[[470,70],[200,70]],v:[170,-110,280,560],ms:2600},
+ {k:'walk',i:1,ic:'walk',t:'Walk down Gower Street',s:'Keep the university on your left for 5 minutes.',m:S.night?'Busier, better-lit route: Gower Street is the main road.':'GPS guides you while you are outside.',p:[[200,70],[209,80],[209,592]],v:[80,20,300,600],ms:3200},
+ {k:'turn',i:1,ic:'left',t:sf?'Turn left onto Torrington Place, then left into Malet Place':'Turn left onto Torrington Place',s:sf?'The step-free entrance is 40 m up Malet Place.':'The main entrance is 120 m ahead on your left.',m:'Your phone buzzes before every turn.',p:sf?[[209,592],[209,595],[299.5,595],[299.5,563]]:[[209,592],[209,595],[326,595]],v:[180,420,190,380],ms:2200,bz:'Left turn coming up',dir:'left'},
+ {k:'door',i:2,ic:'door',t:sf?'The step-free entrance is on your right':'The main entrance is on your left',s:sf?'Automatic doors, then straight on to the east lifts.':'Through the glass doors. The lifts are straight ahead.',m:'At the door, the camera takes over from GPS. The map shows the inside of the building.',p:sf?[[299.5,563],[304,560],[330,560],[338,556]]:[[326,595],[330,591],[330,566],[338,556]],v:[294,452,100,200],fl:'G',ar:'street',ms:2400,bz:'Entrance coming up',dir:sf?'right':'left'},
+ {k:'lift',i:3,ic:'lift',t:'Take the east lifts to floor 3',s:'Both lifts are working, reported 20 minutes ago.',m:'Inside, your position comes from what the camera sees.',v:[294,452,100,200],fl:'G',ar:'lift',ms:1500,bz:'Lifts ahead',dir:'right'},
+ {k:'room',i:4,ic:'right',t:'Turn right out of the lift',s:'Room 309 is the second door on your right.',m:'Room 309 was checked 2 days ago.',p:[[338,543],[338,538],[361.5,538],[361.5,545]],v:[294,452,100,200],fl:'3',ar:'room',ms:2200,bz:'Right turn coming up',dir:'right'}]}
+const SN=['Tube','Walk','Entrance','Lift','Room 309'],SI=['tube','walk','door','lift','pin'],SD=['3 min','6 min','1 min','1 min','1 min'];
+const NX=['Next: ride to Euston Square','Next: walk down Gower Street','Next: walk to the entrance','Next: go inside','Next: ride the lift','Next: walk to the room'];
+function rNav(){const st=steps()[S.step];$('#n-ic').innerHTML=ic(st.ic);$('#n-t').textContent=st.t;$('#n-s').textContent=st.s;
+ $('#strip').innerHTML=SN.map((n,i)=>`<li class="${i<st.i?'done':i===st.i?'cur':''}"${i===st.i?' aria-current="step"':''}>${ic(i<st.i?'check':SI[i])}<span>${n}</span>${i>=st.i?`<small>${SD[i]}</small>`:''}</li>`).join('');
+ $('#n-meta').textContent=st.m+(S.night&&S.share?' Sharing your trip with Priya and Sam until you arrive.':'');$('#n-ar').hidden=!st.ar;const b=$('#n-next');b.textContent=NX[S.step];b.disabled=false}
+function setStep(n){S.step=n;const st=steps()[n];rNav();zoomTo(st.v);setFloor(st.fl||'G');if(st.bz)buzz(st.bz,st.dir)}
+function next(){const b=$('#n-next');if(b.disabled)return;b.disabled=true;const st=steps()[S.step];
+ const tk=navTok;if(st.k==='lift'){b.textContent='Going up to floor 3';setTimeout(()=>{if(tk!==navTok)return;setFloor('3');place($('#me'),338,543);setStep(5)},RM?0:st.ms);return}
+ moveAlong(st.p,st.ms,()=>{if(tk!==navTok)return;if(S.step===5)arrived();else setStep(S.step+1)})}
+function startNav(at=0){closeAll();tab('go');navTok++;S.nav=true;dev.classList.add('navving');$('#home').hidden=true;$('#nav').hidden=false;$('#res').hidden=true;$('#sel').style.display='none';drawRoute();const me=$('#me');me.style.display='';const prev=at?steps()[at-1]:null;const p=at?(prev.p?prev.p[prev.p.length-1]:[338,556]):[470,70];place(me,p[0],p[1]);setStep(at)}
+function endNav(){navTok++;S.nav=false;dev.classList.remove('navving');$('#nav').hidden=true;$('#home').hidden=false;$('#me').style.display='none';$('#buzz').hidden=true;setFloor('G');zoomTo(HOME);rHome()}
+let bzT;function buzz(t,dir){const e=$('#buzz');e.innerHTML=`${ic('vib')}<span><b>Buzz.</b> ${esc(t)}. Raise your phone to check.</span>`;e.hidden=false;clearTimeout(bzT);bzT=setTimeout(()=>e.hidden=true,3400);if(S.buzz)try{navigator.vibrate&&navigator.vibrate(dir==='left'?[90,70,90]:[260])}catch(x){}}
+
+/* scenes: drawings standing in for the camera */
+const sky=(id,a,b)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`;
+const chev=a=>a.map(([x,y,s,r],i)=>`<polygon class="chv" style="animation-delay:${(i*.14).toFixed(2)}s" points="-40,-46 16,0 -40,46 -18,0" transform="translate(${x} ${y}) scale(${s} ${(s*.55).toFixed(3)}) rotate(${r})"/>`).join('');
+const tag=(x,y,t,c='',id='')=>{const w=t.length*7.6+28;return `<g class="tag ${c}"${id?` data-a="plt" data-id="${id}" role="button" tabindex="0" aria-label="${esc(t)}"`:''} transform="translate(${x} ${y})"><path class="stem" d="M0 17v14"/><rect x="${(-w/2).toFixed(1)}" y="-17" width="${w.toFixed(1)}" height="34" rx="17"/><text y="5">${esc(t)}</text></g>`};
+function corr(k){
+ const lights=[[160,38,230,38,221,72,169,72],[176,112,214,112,210,132,180,132],[184,170,206,170,204,184,186,184],[189,206,201,206,200,214,190,214]].map(p=>`<polygon fill="#fff" points="${p}"/>`).join('');
+ let far=`<rect fill="#bdb5a8" x="140" y="250" width="110" height="170"/>`;
+ if(k==='lift')far+=`<rect fill="#a69e93" x="146" y="290" width="98" height="130"/><rect fill="#c9ced2" x="150" y="300" width="42" height="120"/><rect fill="#c9ced2" x="198" y="300" width="42" height="120"/><path stroke="#8d949a" stroke-width="2" d="M171 300v120M219 300v120"/><rect fill="#2b2f33" x="186" y="279" width="18" height="9" rx="2"/>`;
+ return `<g class="bg"><rect fill="#e7e5e1" width="390" height="700"/><polygon fill="#eceae6" points="0,0 390,0 250,250 140,250"/>${lights}<polygon fill="#d8d3cb" points="0,0 140,250 140,420 0,700"/><polygon fill="#cbc4b9" points="390,0 250,250 250,420 390,700"/>${far}<polygon fill="#a29a8f" points="0,700 140,420 250,420 390,700"/><polygon fill="#aea69b" points="150,700 176,420 214,420 240,700"/><polygon fill="#837c73" points="0,686 140,415 140,420 0,700"/><polygon fill="#837c73" points="390,686 250,415 250,420 390,700"/><g fill="#93735a" stroke="#6c5342" stroke-width="3"><polygon points="318,291 362,276 362,644 318,556"/><polygon points="266,309 282,304 282,484 266,452"/><polygon points="72,291 28,276 28,644 72,556"/><polygon points="124,309 108,304 108,484 124,452"/></g></g>`}
+function street(sf,id){
+ const yt=x=>1.2*x,yb=x=>700-1.7333*x,y=(x,f)=>(yt(x)+f*(yb(x)-yt(x))).toFixed(1),q=(a,b,f1,f2)=>`${a},${y(a,f1)} ${b},${y(b,f1)} ${b},${y(b,f2)} ${a},${y(a,f2)}`;
+ const win=[[.1,.2],[.28,.38],[.46,.56]].map(([a,b])=>`<polygon fill="#55626e" points="${q(8,146,a,b)}"/>`).join('');
+ const g=`<rect fill="url(#${id})" width="390" height="700"/><rect fill="#cfc8bc" x="150" y="300" width="100" height="140"/><rect fill="#c2baad" x="246" y="236" width="144" height="204"/>${[0,1,2,3].map(r=>`<rect fill="#8f9aa5" x="258" y="${252+r*44}" width="120" height="22"/>`).join('')}<rect fill="#6e5a46" x="330" y="330" width="8" height="110"/><circle fill="#6f8f5e" cx="334" cy="318" r="40"/><circle fill="#81a06d" cx="316" cy="300" r="28"/><polygon fill="#bcb3a4" points="0,0 150,180 150,440 0,700"/>${win}<polygon fill="#71808c" points="${q(10,146,.66,1)}"/><polygon fill="#2e3a44" stroke="#eee" stroke-width="2.5" points="${q(96,124,.66,1)}"/><polygon fill="#c9c3b9" points="0,700 150,440 238,440 304,700"/><polygon fill="#9f9a92" points="296,700 234,440 240,440 306,700"/><polygon fill="#6c6b69" points="306,700 240,440 390,440 390,700"/><polygon fill="#e9e7e1" opacity=".7" points="352,700 312,440 316,440 362,700"/>`;
+ return sky(id,'#b7c6d6','#eef1f4')+`<g class="bg"${sf?' transform="translate(390 0) scale(-1 1)"':''}>${g}</g>`}
+function wilk(id){
+ const cols=Array.from({length:10},(_,i)=>{const x=(120+i*16.4).toFixed(1);return `<rect fill="#efe9dc" x="${x}" y="304" width="9" height="166"/><rect fill="#d3c9b6" x="${(+x+6).toFixed(1)}" y="304" width="3" height="166"/>`}).join('');
+ const wins=x0=>Array.from({length:4},(_,i)=>`<rect fill="#5a5f5e" x="${x0+i*22}" y="370" width="10" height="34"/><rect fill="#5a5f5e" x="${x0+i*22}" y="420" width="10" height="34"/>`).join('');
+ return sky(id,'#9db6cf','#e8eef3')+`<g class="bg"><rect fill="url(#${id})" width="390" height="700"/><rect fill="#d8cfbe" x="164" y="198" width="62" height="44"/>${[0,1,2,3,4].map(i=>`<rect fill="#bfb5a2" x="${170+i*12}" y="204" width="4" height="36"/>`).join('')}<path fill="#97a4a1" d="M160 200a35 46 0 0 1 70 0z"/><rect fill="#d8cfbe" x="190" y="142" width="10" height="16"/><rect fill="#e4dccb" x="0" y="340" width="390" height="140"/><rect fill="#d5cbb7" x="0" y="330" width="390" height="14"/>${wins(8)}${wins(298)}<polygon fill="#e9e2d3" points="104,286 195,240 286,286"/><polygon fill="#d4cab7" points="120,281 195,252 270,281"/><rect fill="#e4dccb" x="108" y="284" width="174" height="20"/>${cols}<rect fill="#c9c0b0" x="0" y="480" width="390" height="220"/><rect fill="#d9d0bf" x="110" y="470" width="170" height="10"/><rect fill="#cfc5b2" x="100" y="480" width="190" height="10"/><rect fill="#c4baa6" x="92" y="490" width="206" height="10"/><rect fill="#b9ae99" x="84" y="500" width="222" height="10"/><polygon fill="#7fa36a" points="0,560 70,526 70,560 0,660"/><polygon fill="#7fa36a" points="390,560 320,526 320,560 390,660"/></g>`}
+function homeDoor(){const br=Array.from({length:12},(_,r)=>`<path d="M0 ${r*20+10}H390" stroke="#8c4630" stroke-width="2"/>`).join('');return `<rect fill="#a65a3e" width="390" height="230"/>${br}<g fill="#2c2f33">${Array.from({length:7},(_,i)=>`<rect x="${18+i*15}" y="70" width="5" height="160"/>`).join('')}<rect x="14" y="68" width="104" height="8"/></g><rect fill="#e9e4da" x="146" y="34" width="100" height="196"/><rect fill="#2f4a3d" x="156" y="44" width="80" height="186"/><rect fill="#3d5c4d" x="166" y="56" width="60" height="70"/><rect fill="#3d5c4d" x="166" y="140" width="60" height="76"/><circle fill="#d4b35a" cx="222" cy="134" r="4"/><rect fill="#cfc9be" x="266" y="96" width="34" height="56" rx="4"/>${[0,1,2,3].map(i=>`<circle fill="#555" cx="${276+(i%2)*14}" cy="${110+Math.floor(i/2)*16}" r="3.5"/>`).join('')}`}
+
+/* overlays, sheets, toast */
+function open(html,cls=''){const d=document.createElement('div');d.className='ov '+cls;d.innerHTML=html;stk.append(d);const f=d.querySelector('button,a,input')||d.querySelector('[tabindex="0"]');f&&f.focus({preventScroll:true});return d}
+function closeAll(){stk.innerHTML='';$$('.shw',dev).forEach(x=>x.remove())}
+function sheet(html){$$('.shw',dev).forEach(x=>x.remove());const w=document.createElement('div');w.className='shw';w.innerHTML=`<div class="sh" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;w.addEventListener('click',e=>{if(e.target===w)w.remove()});dev.append(w);const f=w.querySelector('button,input,select');f&&f.focus({preventScroll:true});return w}
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,3200)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Link copied')}catch(e){toast('Copying is blocked here. Press and hold the link to copy it.')}}
+function say(t){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));toast('Reading aloud')}catch(e){toast("Reading aloud isn't available in this browser.")}}
+const sw=(k,t,d='')=>`<div class="swr"><div><b>${t}</b>${d?`<span>${d}</span>`:''}</div><button class="sw" role="switch" aria-checked="${!!S[k]}" data-a="sw" data-k="${k}" aria-label="${esc(t)}"></button></div>`;
+const swb=(k,t)=>`<button class="sw" role="switch" aria-checked="${!!S[k]}" data-a="sw" data-k="${k}" aria-label="${esc(t)}"></button>`;
+
+/* AR */
+const AT={street:sf=>sf?'Step-free entrance on your right':'Main entrance on your left',lift:()=>'East lifts straight ahead',room:()=>'Room 309: second door on your right'};
+const AD={street:'30 m',lift:'8 m',room:'12 m'};
+const CH={room:[[195,574,.62,-90],[195,537,.5,-90],[197,507,.4,-86],[207,486,.33,-52],[225,473,.28,-25],[245,466,.24,-12]],lift:[[195,574,.62,-90],[195,537,.5,-90],[195,507,.4,-90],[195,484,.32,-90],[195,466,.26,-90],[195,452,.21,-90]],street:[[200,574,.62,-90],[194,537,.5,-100],[182,510,.4,-125],[164,497,.33,-150],[144,492,.28,-168],[126,490,.24,-176]]};
+function arSVG(k,photo){const sf=S.sf;let bg=k==='street'?street(sf,'skA'):corr(k);if(photo)bg=`<image href="${photo}" width="390" height="700" preserveAspectRatio="xMidYMid slice"/>`;
+ const fl=k==='street'&&sf?' transform="translate(390 0) scale(-1 1)"':'';
+ const mx=x=>k==='street'&&sf?390-x:x;
+ const tags=k==='room'?tag(330,226,'308')+tag(274,272,'309, your room','acc'):k==='lift'?tag(195,252,'East lifts to floor 3','acc')+tag(96,300,'Stairs'):tag(sf?270:112,346,sf?'Step-free entrance':'Main entrance','acc')+tag(mx(108),168,'Roberts Building','plain');
+ return `${bg}<g${fl}>${chev(CH[k])}</g>${tags}`}
+function openAR(kind){const k=kind||steps()[S.step].ar||'room';const st=steps(),cur=S.step;
+ const o=open(`<div class="ar"><svg class="scn" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Camera view with arrows on the floor. ${esc(AT[k](S.sf))}">${arSVG(k)}</svg>
+ <div class="arTop"><div class="arT"><span class="cam">Camera on, nothing uploaded</span><span class="flc">${k==='street'?'Street level':k==='room'?'Floor 3':'Ground floor'}</span></div><div class="arI">${ic(k==='room'?'right':k==='street'?(S.sf?'right':'left'):'up')}<div><b>${esc(AT[k](S.sf))}</b><span>${AD[k]}. Located from what the camera sees.</span></div></div></div>
+ <div class="arS" hidden><h3>Your steps</h3><ol>${st.map((s,i)=>`<li class="${i===cur?'cur':''}">${esc(s.t)}</li>`).join('')}</ol><p class="hint">When the camera isn't sure where you are, you get this list and the floor plan instead.</p></div>
+ <div class="arB"><div class="row"><button class="sec" data-a="steps">Show steps</button><label class="sec ph">${ic('photo')}Use a photo<input type="file" accept="image/*" capture="environment"></label></div>
+ <button class="pri" data-a="close">Lower phone to map</button></div></div>`,'dark');
+ o.querySelector('input[type=file]').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;o.querySelector('.scn').innerHTML=arSVG(k,URL.createObjectURL(f));toast('Arrows placed on your photo')});
+ if(S.audio)say(AT[k](S.sf))}
+
+/* arrival */
+function arrived(){open(`<div class="arr"><div class="big">${ic('check')}</div><h2>You're at Room 309</h2><p>Floor 3, Roberts Building. You arrived at 09:54, 6 minutes early.</p>
+ <h3>Was the route right?</h3><div class="row"><button class="sec" data-a="good">Yes, all correct</button><button class="sec" data-a="bad">Something was wrong</button></div>
+ <div class="row" id="badx" hidden>${['Wrong door','Lift was out','Room moved','Arrows were off'].map(t=>`<button class="sec sm" data-a="badr" data-n="${t}">${t}</button>`).join('')}</div>
+ <button class="sec" data-a="sharedoor" data-id="r309">${ic('link')}Share this door</button><button class="pri" data-a="done">Done</button></div>`)}
+
+/* place sheet */
+function sel(p){if(S.nav)return;const g=$('#sel');g.style.display=(p.id==='r309'||p.id==='rb')?'none':'';place(g,p.x,p.y);if(p.f)setFloor(p.f);if(S.tab==='go')zoomTo(p.f?[294,466,100,200]:[p.x-110,p.y-240,220,440])}
+function openPlace(id){const p=PL.find(x=>x.id===id);if(!p)return;$('#res').hidden=true;sel(p);
+ sheet(`<div class="phd">${ic(p.k)}<div><h2>${esc(p.n)}</h2><p>${esc(p.d)}</p></div></div><p>${esc(p.info)}</p><p class="fr${p.warn?' w':''}">${ic(p.warn?'alert':'clock')}${esc(p.chk)}</p>
+ <div class="row"><button class="pri" data-a="dir" data-id="${p.id}">Directions</button><button class="sec" data-a="sharedoor" data-id="${p.id}">${ic('link')}Share</button></div>
+ <p class="hint" id="dirn" hidden>In this prototype only the route to Room 309 is walkable. In the app, every mapped place gets a door-to-desk route.</p>`)}
+function shareDoor(id){const p=PL.find(x=>x.id===id)||PL[0];const u=`https://lastmetre.example/d/${p.id}`;
+ sheet(`<h2>Share ${esc(p.n)}</h2><p class="sub">Anyone with the link gets a photo of the entrance and a guided route, even without the app.</p><div class="out"><code>${esc(u.replace('https://',''))}</code></div><div class="row"><button class="pri" data-a="copy" data-t="${esc(u)}">${ic('copy')}Copy link</button><button class="sec" data-a="web" data-id="${p.id}">See what they see</button></div>`)}
+function openWeb(id){const p=PL.find(x=>x.id===id)||PL[0];$$('.shw',dev).forEach(x=>x.remove());
+ const st=(id==='r309'||id==='rb')?['Use the main entrance on Torrington Place, or the step-free entrance on Malet Place.','Take the east lifts to floor 3.','Turn right out of the lift. Room 309 is the second door on your right.']:[`Head to ${p.d}.`,'Follow the guided route on this page.'];
+ open(`<div class="brh"><button class="ib" data-a="close" aria-label="Close preview">${ic('x')}</button><div class="url">${ic('lock')}lastmetre.example/d/${esc(p.id)}</div></div>
+ <div class="web"><p class="k">Shared with you, no app needed</p><h2>${esc(p.n)}</h2><p>${esc(p.d)}</p><svg viewBox="0 300 390 250" role="img" aria-label="Drawing of the entrance">${street(false,'skW')}${tag(110,346,'Main entrance','acc')}</svg><ol>${st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="fr">${ic('clock')}${esc(p.chk)}</p>
+ <button class="pri" data-a="toast" data-t="The guided route opens here in the browser: entrance photo, then each step.">Start guided route</button><p class="hint">Works in any browser. Get the app for AR arrows and offline maps.</p></div>`)}
+function openCourier(){open(`<div class="brh"><button class="ib" data-a="close" aria-label="Close preview">${ic('x')}</button><div class="url">Courier app, preview</div></div>
+ <div class="web"><p class="k">Delivery due 14:20 to 14:40</p><h2>Flat 12</h2><p>Sample address, London</p><svg viewBox="0 0 390 230" role="img" aria-label="Drawing of the building entrance with gate, door and buzzer">${homeDoor()}</svg>
+ <dl><dt>Entrance</dt><dd>Side gate, left of the main doors</dd><dt>Buzzer</dt><dd>Press 12, then wait for the click</dd><dt>Floor</dt><dd>2, lift on the right</dd></dl>
+ <p class="hint">Shared by the resident for this delivery only. These notes disappear when the delivery is marked complete.</p><button class="pri" data-a="toast" data-t="The driver gets a door-level route to the side gate.">Start door-level route</button></div>`)}
+
+/* point and learn */
+const PLI={wk:{n:'Wilkins Building',d:"UCL's main building. The Portico, the Octagon and the Main Library are inside.",h:'Open 08:00 to 22:00 today',s:'Step-free entrance on the left of the Portico',c:'Checked 3 days ago'},po:{n:'The Portico',d:'The columned entrance facing the Main Quad, and a common meeting point.',h:'Steps only',s:'Step-free entrance on the left',c:'Checked 3 days ago'},li:{n:'Main Library',d:'Arts, humanities and social sciences, with silent and group study areas.',h:'Open 08:45 to 23:30 today',s:'Step-free by the lift in the south wing',c:'Seat count 6 min ago: 41 free'},sf:{n:'Step-free entrance',d:'Level access to the ground floor and the lifts.',h:'Open 08:00 to 20:00 today',s:'Automatic door with a push button',c:'Checked 3 days ago'}};
+function plInfo(id){const x=PLI[id];return `<h3>${esc(x.n)}</h3><p>${esc(x.d)}</p><p class="m">${esc(x.h)}. ${esc(x.s)}.</p><p class="fr">${ic('clock')}${esc(x.c)}</p><div class="row"><button class="sec" data-a="say" data-t="${esc(x.n+'. '+x.d+' '+x.h+'. '+x.s+'.')}">${ic('speaker')}Read aloud</button><button class="sec" data-a="close">Close camera</button></div>`}
+function openPL(){const o=open(`<div class="ar"><svg class="scn" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Camera view of the Wilkins Building with labels">${wilk('skP')}${tag(195,116,'Wilkins Building','acc','wk')}${tag(195,392,'The Portico','','po')}${tag(298,356,'Main Library','','li')}${tag(116,452,'Step-free entrance','','sf')}</svg>
+ <div class="arT"><span class="cam">Camera on, nothing uploaded</span><span class="flc">Point and learn</span></div>
+ <div class="pli" id="pli">${plInfo('wk')}</div></div>`,'dark');return o}
+
+/* mapping mission */
+function openScan(i){const m=MS[i];const C=2*Math.PI*26;
+ const dots=Array.from({length:44},(_,j)=>`<circle class="fd" cx="${(j*97+31)%390}" cy="${70+((j*151)%560)}" r="${2+(j%3)}" style="animation-delay:${((j%10)*.17).toFixed(2)}s"/>`).join('');
+ const o=open(`<div class="ar"><svg class="scn" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Camera view of a corridor being mapped">${corr('scan')}<g id="dots" opacity="0">${dots}</g></svg>
+ <div class="arT"><span class="cam">Mapping, faces blurred</span><span class="flc">+${m[3]} points</span></div>
+ <div class="arB"><ul class="pvl"><li>${ic('check')}Faces and screens are blurred before upload</li><li>${ic('check')}Only map features are uploaded, not video</li><li>${ic('check')}Raw uploads are deleted after processing</li></ul>
+ <div class="prog"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="tr" cx="32" cy="32" r="26"/><circle class="pv" cx="32" cy="32" r="26" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"/></svg><div><b>${esc(m[0])}</b><p class="st" aria-live="polite">Walk slowly along the corridor, phone at chest height. 0% covered.</p></div></div>
+ <button class="sec" data-a="close">Stop mapping</button></div></div>`,'dark');
+ let p=0;const T=setInterval(()=>{if(!o.isConnected){clearInterval(T);return}p=Math.min(100,p+2);o.querySelector('.pv').setAttribute('stroke-dashoffset',(C*(1-p/100)).toFixed(1));o.querySelector('#dots').setAttribute('opacity',(p/100).toFixed(2));o.querySelector('.st').textContent=p<100?`Walk slowly along the corridor, phone at chest height. ${p}% covered.`:'Corridor mapped. The estates team will check it before it goes live.';
+  if(p>=100){clearInterval(T);S.pts+=m[3];const b=o.querySelector('[data-a=close]');b.className='pri';b.textContent=`Done: +${m[3]} points`;b.dataset.a='mdone';b.focus()}},RM?30:120)}
+function openReport(n){sheet(`<h2>Report: ${esc(n)}</h2><label class="fld" for="rp-w">Where</label><select id="rp-w"><option>Here: Roberts Building, floor 3</option><option>Roberts Building, ground floor</option><option>Cruciform Building</option><option>Student Centre</option></select><label class="fld" for="rp-n">Anything to add (optional)</label><input id="rp-n" placeholder="For example: the right-hand lift" autocomplete="off"><p class="hint">Others nearby are asked to confirm it. Once confirmed, the estates team is alerted and routes avoid it.</p><button class="pri" data-a="sendrep">Send report</button>`)}
+
+/* settings and night */
+function openSettings(){open(`<div class="oh"><button class="ib" data-a="close" aria-label="Back">${ic('back')}</button><h2>Settings</h2></div><div class="pg">
+ <h3>Getting around</h3>${sw('sf','Step-free by default','Avoids stairs and checks lifts on your route')}${sw('buzz','Vibrate before turns','Different patterns for left and right')}${sw('audio','Spoken directions','Through your headphones')}
+ <h3>Display</h3>${sw('big','Larger text')}${sw('hc','High contrast')}
+ <h3>Privacy centre</h3><ul class="kv"><li><span>Camera</span><b>Processed on this phone. Faces blurred before any upload.</b></li><li><span>Journey sharing</span><b>${S.night&&S.share?'On, with Priya and Sam until you arrive':'Off'}</b></li><li><span>Your map contributions</span><b>Anonymous</b></li><li><span>Trip history</span><b>Kept for 30 days, then deleted</b></li></ul>
+ <button class="sec wide" style="margin-top:12px" data-a="del">${ic('trash')}Delete my data</button>
+ <h3>Offline maps</h3><ul class="lst offl">${[['rb','Roberts Building','18 MB'],['cf','Cruciform Building','24 MB'],['sc','Student Centre','15 MB']].map(([k,n,s])=>`<li><div><b>${n}</b><span>${s}</span></div><button class="sec sm" data-a="off" data-k="${k}">${S.off[k]?'Saved':'Save'}</button></li>`).join('')}</ul>
+ <p class="hint">Prototype settings. Only your display and step-free choices are remembered, in this browser.</p></div>`)}
+function apply(){dev.classList.toggle('big',S.big);dev.classList.toggle('hc',S.hc);dev.classList.toggle('night',S.night);keep()}
+function setNight(on,quiet){S.night=on;apply();$('#b-night').setAttribute('aria-pressed',on);rHome();if(S.nav)rNav();if(!quiet)toast(on?'Night safety mode on':'Night safety mode off')}
+function rHome(){$('#c-sf').setAttribute('aria-pressed',S.sf);$('#nc-l').textContent=S.sf?'Circle line, good service. Step-free entrance on Malet Place.':'Circle line, good service. Main entrance on Torrington Place.';
+ $('#nightcard').innerHTML=S.night?`<div class="nightc"><h3>${ic('moon')}Night safety mode</h3><ul><li><span>${ic('check')}Busier, better-lit streets first</span></li><li><span>${ic('users')}Share my trip with Priya and Sam</span>${swb('share','Share my trip')}</li><li><span>${ic('clock')}Check in when I arrive</span>${swb('checkin','Check in when I arrive')}</li><li><span>${ic('door')}Open tonight: main entrance, until 23:00</span></li></ul><div class="row"><a href="https://www.ucl.ac.uk/estates/staying-safe-ucl/safezone-app" target="_blank" rel="noopener">UCL SafeZone</a><a href="tel:999">${ic('phone')}Emergency: 999</a></div></div>`:''}
+
+/* tabs */
+function rExplore(){$('#p-explore').innerHTML=`<div class="pg"><h1>Explore</h1><p class="sub">What's around you in the Roberts Building and nearby.</p>
+ <button class="hero" data-a="pl"><svg viewBox="0 100 390 250" aria-hidden="true">${wilk('skH')}</svg><span><b>Point and learn</b>Point your camera at a building, room or object to see what it is, what's inside and the step-free way in.</span></button>
+ <h2>Nearest to you</h2><ul class="ess">${ES.map(e=>`<li><button data-a="place" data-id="${e[4]}">${ic(e[0])}<span><b>${e[1]}</b><small>${e[2]}</small></span><em>${e[3]}</em></button></li>`).join('')}</ul>
+ <h2>Self-guided tours</h2><div class="card"><b>Freshers' week campus tour</b><span>8 stops, about 45 minutes, with AR at each stop.</span><button class="sec" data-a="tour">${ic('tour')}Preview the tour</button></div>
+ <h2>What's on in this building</h2><ul class="lst">${EV.map(e=>`<li><div><b>${e[0]}</b><span>${e[1]}, ${e[2]}</span></div><button class="sec sm" data-a="copy" data-t="https://lastmetre.example/e/${e[3]}">${ic('link')}Copy link</button></li>`).join('')}</ul>
+ <p class="hint">Sample places, events, opening hours and seat counts.</p></div>`}
+function rShare(){$('#p-share').innerHTML=`<div class="pg"><h1>Share</h1><p class="sub">Send people to the exact door, not just the building.</p>
+ <h2>Door links</h2><div class="card dl"><svg viewBox="0 300 390 220" aria-hidden="true">${street(false,'skD')}${tag(110,346,'Main entrance','acc')}</svg><div><b>Room 309</b><span>Roberts Building, floor 3</span></div><div class="out"><code>lastmetre.example/d/r309</code></div><div class="row"><button class="sec" data-a="copy" data-t="https://lastmetre.example/d/r309">${ic('copy')}Copy link</button><button class="sec" data-a="web" data-id="r309">See what they see</button></div></div>
+ <h2>Meet me here</h2><div class="card"><label class="fld" for="mm-s">Meeting point</label><select id="mm-s">${MP.map(m=>`<option>${m}</option>`).join('')}</select><button class="pri" data-a="meet">Share meeting point</button><div id="mm-o"></div></div>
+ <h2>Event links</h2><form class="card" id="evf"><label class="fld" for="ev-n">Event name</label><input id="ev-n" placeholder="AI Society: welcome drinks" autocomplete="off"><label class="fld" for="ev-r">Room</label><select id="ev-r">${['Room 309, Roberts Building','Lecture theatre G06, Roberts Building','The Portico, Main Quad','Student Centre, floor 2'].map(r=>`<option>${r}</option>`).join('')}</select><label class="fld" for="ev-t">Start time</label><input id="ev-t" type="time" value="18:00"><button class="pri" type="submit">Create event link</button><div id="ev-o"></div></form>
+ <h2>Home door card</h2><div class="card hd"><svg viewBox="0 0 390 230" aria-hidden="true">${homeDoor()}</svg><dl><dt>Entrance</dt><dd>Side gate, left of the main doors</dd><dt>Buzzer</dt><dd>Press 12, then wait for the click</dd><dt>Floor</dt><dd>2, lift on the right</dd></dl>${sw('cour','Show access notes to couriers only during a delivery')}<button class="sec wide" data-a="courier">Preview what a courier sees</button></div>
+ <p class="hint">Sample links, rooms and address details.</p></div>`;
+ $('#evf').addEventListener('submit',e=>{e.preventDefault();const n=$('#ev-n').value.trim()||'AI Society: welcome drinks',slug=n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)||'event',u=`https://lastmetre.example/e/${slug}`;
+  $('#ev-o').innerHTML=`<div class="out"><b>${esc(n)}</b><span>${esc($('#ev-r').value)}, ${esc($('#ev-t').value)}</span><code>${esc(u.replace('https://',''))}</code><span>Guests are guided from the street to the room, even without the app.</span><button class="sec" type="button" data-a="copy" data-t="${esc(u)}">${ic('copy')}Copy link</button></div>`})}
+function rMapT(){const bars=a=>{const mx=Math.max(...a.map(x=>x[1]));return `<ul class="bars">${a.map(([n,v])=>`<li><span>${n}</span><b>${v.toLocaleString('en-GB')}</b><i style="width:${(v/mx*100).toFixed(0)}%"></i></li>`).join('')}</ul>`};
+ $('#p-map').innerHTML=`<div class="pg"><h1>Map</h1><p class="sub">Help build the map. Every walk keeps it fresh.</p>
+ <div class="imp"><b>214</b><span>people used routes you mapped this week</span><div class="pts">${ic('star')}${S.pts.toLocaleString('en-GB')} points. Badge: corridor scout.</div></div>
+ <h2>Missions near you</h2><ul class="lst">${MS.map((m,i)=>`<li><div><b>${m[0]}</b><span class="${i<2?'w':''}">${m[1]}. ${m[2]}.</span></div><button class="sec sm" data-a="mission" data-i="${i}">+${m[3]} points</button></li>`).join('')}</ul>
+ <h2>Report a change</h2><div class="grid">${RP.map(([n,k])=>`<button class="tile" data-a="report" data-n="${n}">${ic(k)}<span>${n}</span></button>`).join('')}</div>
+ <h2>How fresh the map is here</h2><ul class="lst">${FR.map(([n,t,w])=>`<li><b>${n}</b><span class="fr${w?' w':''}">${ic(w?'alert':'clock')}${w?`Checked ${t}. Needs a check`:`Checked ${t}`}</span></li>`).join('')}</ul>
+ <h2>Halls this term</h2>${bars(HL)}<h2>Societies this term</h2>${bars(SO)}
+ <p class="hint">Sample numbers, names and places.</p></div>`}
+function botMsg(r){if(!r)return `<div class="msg b">I'm not sure. I only answer from the map and your timetable, and I couldn't find that. Try a room number, a building, or something you need like a printer or a quiet room.</div>`;const p=r.p&&PL.find(x=>x.id===r.p);return `<div class="msg b"><span>${esc(r.a)}</span>${p?`<button class="mcard" data-a="place" data-id="${p.id}">${ic(p.k)}<span><b>${esc(p.n)}</b><small>${esc(p.chk)}</small></span></button>`:''}${r.go?`<button class="pri" data-a="sfgo">Start step-free route</button>`:''}</div>`}
+function rAsk(){const p=$('#p-ask');const msgs=`<div class="msg b">Hi. Ask me about getting around campus. I answer from the map, your timetable and TfL, and I'll say when I'm not sure.</div>`+S.chat.map(m=>m.u!=null?`<div class="msg u">${esc(m.u)}</div>`:botMsg(m.a)).join('');
+ p.innerHTML=`<div class="chat"><div class="pg" id="cl"><h1>Ask</h1>${msgs}${S.chat.length?'':`<div class="sug">${SUG.map(s=>`<button class="chip" data-a="ask" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}<p class="hint">Sample answers from a scripted assistant.</p></div><form class="cin" id="af"><label class="vh" for="aq">Your question</label><input id="aq" placeholder="Ask a question" autocomplete="off"><button class="pri" aria-label="Send">${ic('send')}</button></form></div>`;
+ $('#af').addEventListener('submit',e=>{e.preventDefault();ask($('#aq').value)});const cl=$('#cl');cl.scrollTop=cl.scrollHeight}
+function ask(q){q=String(q||'').trim();if(!q)return;S.chat.push({u:q});const r=QA.find(x=>x.m.test(q));S.chat.push({a:r||null});rAsk()}
+const R={explore:rExplore,share:rShare,map:rMapT,ask:rAsk};
+function tab(t){S.tab=t;$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);R[t]&&R[t]()}
+
+/* actions */
+const H={
+ start:()=>startNav(0),next:()=>next(),end:()=>endNav(),ar:()=>openAR(),
+ close:a=>{const o=a.closest('.ov,.shw');o&&o.remove()},
+ steps:a=>{const s=a.closest('.ar').querySelector('.arS');s.hidden=!s.hidden;a.textContent=s.hidden?'Show steps':'Hide steps'},
+ place:a=>openPlace(a.dataset.id),
+ dir:a=>{const p=PL.find(x=>x.id===a.dataset.id);if(p&&p.demo){startNav(0)}else{const n=$('#dirn');n&&(n.hidden=false)}},
+ sharedoor:a=>shareDoor(a.dataset.id),copy:a=>copy(a.dataset.t),web:a=>openWeb(a.dataset.id),courier:()=>openCourier(),
+ toast:a=>toast(a.dataset.t),pl:()=>openPL(),
+ plt:a=>{const o=a.closest('.ov');$$('.tag',o).forEach(t=>t.classList.toggle('on',t===a&&!t.classList.contains('acc')));o.querySelector('#pli').innerHTML=plInfo(a.dataset.id)},
+ say:a=>say(a.dataset.t),
+ tour:()=>open(`<div class="oh"><button class="ib" data-a="close" aria-label="Back">${ic('back')}</button><h2>Freshers' week campus tour</h2></div><div class="pg"><p class="sub">8 stops, about 45 minutes. At each stop, raise your phone to see what's there.</p><ol class="tourl">${TR.map(([n,d])=>`<li><b>${n}</b><span>${d}</span></li>`).join('')}</ol><button class="pri wide" style="margin-top:16px" data-a="toast" data-t="Tours are planned for a later release. This preview shows the stops.">Start tour</button><p class="hint">Sample tour.</p></div>`),
+ mission:a=>openScan(+a.dataset.i),mdone:a=>{a.closest('.ov').remove();toast('Thanks. Your points are added and the corridor goes live after checks.');if(S.tab==='map')rMapT()},
+ report:a=>openReport(a.dataset.n),
+ sendrep:a=>{a.closest('.shw').remove();toast('Report sent. Two others confirmed it, so the estates team has been alerted.')},
+ ask:a=>ask(a.dataset.q),sfgo:()=>{S.sf=true;keep();rHome();startNav(0)},
+ settings:()=>openSettings(),help:()=>$('#guide').classList.add('open'),
+ sw:a=>{const k=a.dataset.k;S[k]=!S[k];a.setAttribute('aria-checked',S[k]);apply();if(k==='sf'){rHome();drawRoute();if(S.nav)rNav()}if(k==='share'&&S.nav)rNav()},
+ night:()=>setNight(!S.night),
+ sf:()=>{S.sf=!S.sf;keep();rHome();drawRoute();toast(S.sf?'Step-free routes on':'Step-free routes off')},
+ off:a=>{const k=a.dataset.k;S.off[k]=!S.off[k];a.textContent=S.off[k]?'Saved':'Save';toast(S.off[k]?'Saved for offline use':'Removed from this phone')},
+ del:()=>sheet(`<h2>Delete your data?</h2><p>This removes your trips, reports, shared links and points. Your map contributions stay on the map without your name.</p><div class="row"><button class="sec" data-a="close">Cancel</button><button class="dng" data-a="cdel">Delete my data</button></div>`),
+ cdel:a=>{a.closest('.shw').remove();toast('Deleted. This prototype keeps no personal data.')},
+ meet:()=>{const m=$('#mm-s').value,u='https://lastmetre.example/m/'+m.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,28);$('#mm-o').innerHTML=`<div class="out"><span>Meet me at ${esc(m)}. I'll be there at 09:58, and you'll see if I'm running late.</span><code>${esc(u.replace('https://',''))}</code><button class="sec" data-a="copy" data-t="${esc('Meet me at '+m+'. '+u)}">${ic('copy')}Copy message</button></div>`},
+ good:()=>{S.pts+=5;toast('Thanks. Your walk just refreshed this route for everyone. +5 points.')},
+ bad:()=>{$('#badx').hidden=false},
+ badr:a=>toast(`Thanks. "${a.dataset.n}" is flagged for others to confirm.`),
+ done:a=>{a.closest('.ov').remove();endNav()},
+ fl:a=>setFloor(a.dataset.f),out:()=>{$('#sel').style.display='none';setFloor('G');zoomTo(HOME)}};
+dev.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a&&dev.contains(a)&&H[a.dataset.a]){if(a.tagName==='A')return;H[a.dataset.a](a,e)}});
+dev.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-a]')){e.preventDefault();H[e.target.dataset.a](e.target,e)}if(e.key==='Escape'){const s=$$('.shw',dev).pop();if(s){s.remove();return}const o=stk.lastElementChild;if(o)o.remove()}});
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.t)));
+$('#q').addEventListener('input',()=>{const v=$('#q').value.trim().toLowerCase(),r=$('#res');if(!v){r.hidden=true;return}const m=PL.filter(p=>(p.n+' '+p.d).toLowerCase().includes(v));r.innerHTML=m.length?m.map(p=>`<li><button data-a="place" data-id="${p.id}">${ic(p.k)}<span><b>${esc(p.n)}</b><small>${esc(p.d)}</small></span></button></li>`).join(''):`<li class="none">Nothing on the map matches that yet. Try a room number like 309, or "printer".</li>`;r.hidden=false});
+
+/* guide */
+function reset(){closeAll();if(S.nav)endNav();if(S.night)setNight(false,true);S.chat=[];tab('go');$('#q').value='';$('#res').hidden=true;$('#sel').style.display='none';zoomTo(HOME,0);$('#guide').classList.remove('open')}
+const G={t1:()=>reset(),t2:()=>{reset();startNav(4);setTimeout(()=>openAR('lift'),RM?0:1000)},t3:()=>{reset();tab('share')},t4:()=>{reset();setNight(true)},t5:()=>{reset();tab('map');openScan(0)},t6:()=>{reset();tab('ask');const q=$('#aq');q.value='Where can I print near my next class?';q.focus()},reset:()=>{reset();toast('Prototype reset')},hide:()=>$('#guide').classList.remove('open')};
+$('#guide').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){$('#guide').classList.remove('open');G[b.dataset.g]()}});
+
+/* boot */
+$$('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic)));
+$('#indoor').innerHTML=['G','1','2','3','4'].map(floorSVG).join('');
+$('#fl').innerHTML=['4','3','2','1','G'].map(f=>`<button data-a="fl" data-f="${f}" aria-label="${f==='G'?'Ground floor':'Floor '+f}">${f}</button>`).join('');
+drawRoute();setFloor('G');apply();rHome();setVB();
+if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
